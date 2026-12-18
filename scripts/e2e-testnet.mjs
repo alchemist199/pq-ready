@@ -1,10 +1,6 @@
-// End-to-end testnet proof: our deployed contract account (empty FIPS 204
-// context) authorizes a real XLM transfer with an ML-DSA-65 signature made by
-// src/signer.js. Adapted from the public pq-wallet-tour flow (kalepail), which
-// uses a non-empty context; here the context is empty to match our contract.
-//
-// Prereqs: stellar CLI 30.0.1+ not needed for this script, only Node + the
-// deployed contract. Testnet only.
+// Testnet proof. The contract account from init authorizes a real XLM
+// transfer with an ML-DSA-65 signature from src/signer.js, empty FIPS 204
+// context. A forged signature is rejected. Node only, testnet only.
 import { readFileSync } from 'node:fs';
 import {
   Address,
@@ -166,7 +162,7 @@ const good = await prepare(undefined);
 assert(good.signature.length === 3309, 'signature is 3309 bytes');
 assert(
   verifyPayload(publicKey, Uint8Array.from(Buffer.from(good.payloadHex, 'hex')), good.signature),
-  'signature verifies locally with our key',
+  'signature verifies locally',
 );
 let sent = await server.sendTransaction(good.tx);
 if (sent.status === 'ERROR') throw new Error(`send failed: ${sent.status}`);
