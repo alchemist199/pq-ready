@@ -32,6 +32,27 @@
   pre { background: #111; color: #f5f5f5; padding: 18px; border-radius: 12px; overflow-x: auto; }
   pre code { background: none; color: inherit; padding: 0; }
   ul { padding-left: 22px; }
+  .diagram { border: 1px solid #eadfc2; background: #fff; border-radius: 14px; padding: 20px; margin: 24px 0; }
+  .diagram .caption { margin: 14px 0 0; color: #6b6250; font-size: 14px; }
+  .flow { display: flex; align-items: stretch; gap: 8px; }
+  .step { flex: 1; background: #fff8e1; border: 1.5px solid #111; border-radius: 12px; padding: 14px 12px; text-align: center; }
+  .step .num { display: inline-block; background: #111; color: #ffd54d; width: 26px; height: 26px; line-height: 26px; border-radius: 50%; font-weight: 800; font-size: 14px; }
+  .step .name { display: block; font-weight: 800; font-size: 17px; margin: 8px 0 4px; }
+  .step .desc { display: block; color: #555; font-size: 13.5px; line-height: 1.45; }
+  .arrow { align-self: center; font-size: 20px; font-weight: 800; color: #b8860b; flex: 0 0 auto; }
+  .lane { display: flex; align-items: stretch; gap: 8px; }
+  .lane + .lane { margin-top: 12px; }
+  .node { flex: 1; border-radius: 12px; padding: 12px; text-align: center; border: 1.5px solid #111; background: #fffdf5; }
+  .node .name { display: block; font-weight: 800; font-size: 15px; }
+  .node .desc { display: block; color: #555; font-size: 13px; line-height: 1.45; margin-top: 3px; }
+  .node.ok { background: #e7f6e9; border-color: #1e7a34; }
+  .node.bad { background: #fdecec; border-color: #b3261e; }
+  .verdict { flex: 0 0 118px; border-radius: 12px; padding: 12px 8px; text-align: center; color: #fff; }
+  .verdict .mark { display: block; font-size: 22px; font-weight: 800; line-height: 1.2; }
+  .verdict .name { display: block; font-weight: 800; font-size: 14px; }
+  .verdict .desc { display: block; font-size: 12px; opacity: 0.92; line-height: 1.4; margin-top: 2px; }
+  .verdict.ok { background: #1e7a34; }
+  .verdict.bad { background: #b3261e; }
   footer { margin-top: 72px; padding-top: 20px; border-top: 1px solid #eadfc2; color: #6b6250; font-size: 14px; }
   @media (max-width: 800px) {
     .layout { flex-direction: column; }
@@ -40,6 +61,9 @@
     aside .tag { margin-bottom: 14px; }
     main { padding: 28px 20px 64px; }
     h1 { font-size: 32px; }
+    .flow, .lane { flex-direction: column; }
+    .arrow { transform: rotate(90deg); }
+    .verdict { flex: none; }
   }
 </style>
 </head>
@@ -79,6 +103,18 @@
     <p>That helps if you build contract accounts and want an early, concrete reference instead of guessing from a spec. It is not a scanner for the whole chain. The ledger does not reveal which signature scheme an account prefers, so a chain wide scan would be a guess dressed up as a tool.</p>
 
     <h2 id="how">How it works</h2>
+    <div class="diagram" role="img" aria-label="Flow diagram: sign with ML-DSA-65, deploy the contract account, spend with the signature attached, then audit the contract wasm">
+      <div class="flow">
+        <div class="step"><span class="num">1</span><span class="name">Sign</span><span class="desc">ML-DSA-65 key pair signs the payload. Signature 3309 bytes.</span></div>
+        <div class="arrow">&#8594;</div>
+        <div class="step"><span class="num">2</span><span class="name">Deploy</span><span class="desc">Init puts the contract account on testnet and funds it with 10 XLM.</span></div>
+        <div class="arrow">&#8594;</div>
+        <div class="step"><span class="num">3</span><span class="name">Spend</span><span class="desc">Pay attaches the signature. The contract verifies it before money moves.</span></div>
+        <div class="arrow">&#8594;</div>
+        <div class="step"><span class="num">4</span><span class="name">Audit</span><span class="desc">Audit reads the wasm and checks ML-DSA support is really inside.</span></div>
+      </div>
+      <p class="caption">The whole kit in one line. The network fee is still paid the classic way. Only the spend is authorized by the post-quantum signature.</p>
+    </div>
     <h3>1. Sign</h3>
     <p>The signer makes an ML-DSA-65 key pair and signs the raw payload the contract expects. Public key 1952 bytes, signature 3309 bytes.</p>
     <h3>2. Deploy</h3>
@@ -90,6 +126,23 @@
 
     <h2 id="proof">Proof on chain</h2>
     <p>One payment that went through, and one forgery that did not. Both are public on Stellar testnet, so you can check the story instead of taking my word for it.</p>
+    <div class="diagram" role="img" aria-label="Diagram comparing a valid ML-DSA-65 signature that moves 1 XLM with a forged signature, one bit flipped, that the contract rejects so the balance does not move">
+      <div class="lane">
+        <div class="node"><span class="name">Valid signature</span><span class="desc">Signed with the real ML-DSA-65 key</span></div>
+        <div class="arrow">&#8594;</div>
+        <div class="node ok"><span class="name">Contract verifies</span><span class="desc">Check inside the contract account passes</span></div>
+        <div class="arrow">&#8594;</div>
+        <div class="verdict ok"><span class="mark">&#10003;</span><span class="name">1 XLM moves</span><span class="desc">Ledger 6306326</span></div>
+      </div>
+      <div class="lane">
+        <div class="node"><span class="name">Forged signature</span><span class="desc">Same spend, one bit flipped</span></div>
+        <div class="arrow">&#8594;</div>
+        <div class="node bad"><span class="name">Contract rejects</span><span class="desc">Check inside the contract account fails</span></div>
+        <div class="arrow">&#8594;</div>
+        <div class="verdict bad"><span class="mark">&#10007;</span><span class="name">Balance stays</span><span class="desc">Ledger 6306327</span></div>
+      </div>
+      <p class="caption">Same account, same amount, one bit of difference. That is the proof the signature is doing the work, not a server saying yes.</p>
+    </div>
     <table>
       <tr><th>Case</th><th>What happened</th><th>Transaction</th></tr>
       <tr>
