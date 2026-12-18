@@ -6,71 +6,170 @@
 <title>pq-ready docs</title>
 <meta name="description" content="A small ML-DSA-65 kit for Stellar contract accounts, with a structural audit for contract wasm.">
 <style>
+  /* Premium black and white. React Bits patterns: SplitText, BlurText,
+     SpotlightCard, CountUp, DotGrid, Magnet. Three.js lattice hero below. */
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #1a1a1a; background: #fffdf5; line-height: 1.65; }
-  a { color: #8a5a00; }
-  .layout { display: flex; max-width: 1180px; margin: 0 auto; }
-  aside { width: 260px; flex: 0 0 260px; padding: 32px 24px; position: sticky; top: 0; height: 100vh; border-right: 1px solid #eadfc2; background: #fff8e1; }
-  aside .brand { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; }
-  aside .tag { color: #6b6250; font-size: 14px; margin: 6px 0 28px; }
-  aside nav a { display: block; padding: 8px 10px; border-radius: 8px; color: #333; text-decoration: none; font-size: 15px; }
-  aside nav a:hover { background: #ffe9a8; }
-  aside .repo { margin-top: 28px; font-size: 14px; }
-  main { flex: 1; min-width: 0; padding: 40px 48px 80px; }
-  h1 { font-size: 40px; line-height: 1.15; letter-spacing: -1px; margin: 0 0 12px; }
-  h2 { font-size: 28px; margin: 56px 0 10px; letter-spacing: -0.5px; }
-  h3 { font-size: 19px; margin: 28px 0 6px; }
-  .lead { font-size: 19px; color: #444; }
-  .badge { display: inline-block; background: #111; color: #ffd54d; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; margin-bottom: 18px; }
-  .callout { border-left: 4px solid #f2b705; background: #fff3c4; padding: 16px 20px; border-radius: 0 10px 10px 0; margin: 24px 0; }
-  .callout p { margin: 0; }
-  table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 15px; }
-  th, td { border: 1px solid #eadfc2; padding: 10px 12px; text-align: left; vertical-align: top; }
-  th { background: #fff3c4; }
-  code { background: #f3ecd9; padding: 2px 6px; border-radius: 6px; font-size: 14px; word-break: break-all; }
-  pre { background: #111; color: #f5f5f5; padding: 18px; border-radius: 12px; overflow-x: auto; }
-  pre code { background: none; color: inherit; padding: 0; }
+  body {
+    margin: 0; background: #050505; color: #fafafa; line-height: 1.65;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: #fafafa; color: #050505; }
+  a { color: #fafafa; text-decoration-color: #525252; text-underline-offset: 3px; }
+  a:hover { text-decoration-color: #fafafa; }
+  .layout { display: flex; max-width: 1240px; margin: 0 auto; }
+  aside {
+    width: 264px; flex: 0 0 264px; padding: 36px 26px; position: sticky; top: 0; height: 100vh;
+    border-right: 1px solid #262626; background: #0a0a0a;
+  }
+  aside .brand { font-size: 30px; font-weight: 850; letter-spacing: -1px; }
+  aside .brand span { color: #737373; }
+  aside .tag { color: #a3a3a3; font-size: 14px; margin: 8px 0 30px; }
+  aside nav a {
+    display: block; padding: 9px 12px; border-radius: 10px; color: #d4d4d4;
+    text-decoration: none; font-size: 15px; border: 1px solid transparent;
+    transition: background .2s, border-color .2s, color .2s, transform .2s;
+  }
+  aside nav a:hover { background: #171717; border-color: #262626; color: #fff; transform: translateX(3px); }
+  aside .repo { margin-top: 30px; font-size: 14px; color: #a3a3a3; }
+  main { flex: 1; min-width: 0; padding: 0 52px 84px; }
+  h2 { font-size: 30px; margin: 64px 0 10px; letter-spacing: -0.8px; }
+  h3 { font-size: 19px; margin: 30px 0 6px; letter-spacing: -0.3px; }
+  p, li { color: #d4d4d4; }
+  .lead { font-size: 19px; color: #e5e5e5; max-width: 640px; }
+
+  /* Hero with Three.js lattice canvas and DotGrid fallback */
+  .hero {
+    position: relative; margin: 0 -52px; padding: 72px 52px 56px; overflow: hidden;
+    border-bottom: 1px solid #262626;
+    background:
+      radial-gradient(circle at 78% 30%, rgba(255,255,255,.14), transparent 42%),
+      radial-gradient(rgba(255,255,255,.13) 1px, transparent 1px) 0 0 / 22px 22px,
+      #050505;
+  }
+  #lattice { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: .95; }
+  .hero-shade {
+    position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, rgba(5,5,5,.94) 0%, rgba(5,5,5,.78) 46%, rgba(5,5,5,.08) 100%),
+                linear-gradient(0deg, #050505 0%, transparent 26%);
+  }
+  .hero-inner { position: relative; z-index: 2; max-width: 700px; }
+  .badge {
+    display: inline-block; border: 1px solid #404040; color: #e5e5e5; background: rgba(10,10,10,.72);
+    padding: 5px 13px; border-radius: 999px; font-size: 13px; font-weight: 700; margin-bottom: 22px;
+    backdrop-filter: blur(8px);
+  }
+  h1 { font-size: clamp(38px, 5.4vw, 62px); line-height: 1.04; letter-spacing: -2px; margin: 0 0 18px; }
+  /* SplitText */
+  h1 .char { display: inline-block; opacity: 0; filter: blur(10px); transform: translateY(26px) rotate(2deg); }
+  body.ready h1 .char { animation: char-in .8s cubic-bezier(.2,.7,.2,1) forwards; animation-delay: calc(var(--i) * 18ms); }
+  @keyframes char-in { to { opacity: 1; filter: blur(0); transform: none; } }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 30px 0 38px; }
+  .btn {
+    display: inline-block; padding: 12px 20px; border-radius: 999px; font-weight: 750; font-size: 15px;
+    text-decoration: none; transition: transform .18s ease, background .18s, color .18s, border-color .18s;
+    will-change: transform;
+  }
+  .btn-solid { background: #fafafa; color: #050505; border: 1px solid #fafafa; }
+  .btn-solid:hover { background: #fff; }
+  .btn-ghost { background: rgba(10,10,10,.66); color: #fafafa; border: 1px solid #404040; backdrop-filter: blur(8px); }
+  .btn-ghost:hover { border-color: #a3a3a3; }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; max-width: 700px; }
+  .stat {
+    border: 1px solid #262626; background: rgba(10,10,10,.72); border-radius: 16px; padding: 16px;
+    backdrop-filter: blur(10px);
+  }
+  .stat b { display: block; font-size: 27px; letter-spacing: -1px; line-height: 1.1; }
+  .stat span { color: #a3a3a3; font-size: 13px; }
+  .hero-note { color: #a3a3a3; font-size: 13.5px; margin: 18px 0 0; max-width: 620px; }
+
+  /* BlurText reveal on scroll */
+  .reveal { opacity: 0; filter: blur(8px); transform: translateY(18px); transition: opacity .7s ease, filter .7s ease, transform .7s ease; }
+  .reveal.in { opacity: 1; filter: blur(0); transform: none; }
+
+  .callout {
+    border: 1px solid #333; border-left: 4px solid #fafafa; background: #111;
+    padding: 18px 22px; border-radius: 0 16px 16px 0; margin: 26px 0;
+  }
+  .callout p { margin: 0; color: #f5f5f5; }
+  table { border-collapse: collapse; width: 100%; margin: 18px 0; font-size: 15px; overflow: hidden; }
+  th, td { border: 1px solid #262626; padding: 11px 13px; text-align: left; vertical-align: top; color: #d4d4d4; }
+  th { background: #171717; color: #fafafa; }
+  tr:hover td { background: #0f0f0f; }
+  code { background: #1a1a1a; border: 1px solid #262626; padding: 2px 6px; border-radius: 6px; font-size: 14px; word-break: break-all; color: #fafafa; }
+  pre { background: #0a0a0a; border: 1px solid #262626; color: #f5f5f5; padding: 18px; border-radius: 16px; overflow-x: auto; }
+  pre code { background: none; border: none; padding: 0; }
   ul { padding-left: 22px; }
-  .diagram { border: 1px solid #eadfc2; background: #fff; border-radius: 14px; padding: 20px; margin: 24px 0; }
-  .diagram .caption { margin: 14px 0 0; color: #6b6250; font-size: 14px; }
-  .flow { display: flex; align-items: stretch; gap: 8px; }
-  .step { flex: 1; background: #fff8e1; border: 1.5px solid #111; border-radius: 12px; padding: 14px 12px; text-align: center; }
-  .step .num { display: inline-block; background: #111; color: #ffd54d; width: 26px; height: 26px; line-height: 26px; border-radius: 50%; font-weight: 800; font-size: 14px; }
-  .step .name { display: block; font-weight: 800; font-size: 17px; margin: 8px 0 4px; }
-  .step .desc { display: block; color: #555; font-size: 13.5px; line-height: 1.45; }
-  .arrow { align-self: center; font-size: 20px; font-weight: 800; color: #b8860b; flex: 0 0 auto; }
-  .lane { display: flex; align-items: stretch; gap: 8px; }
+
+  /* SpotlightCard diagrams */
+  .diagram {
+    position: relative; border: 1px solid #262626; background: #0a0a0a; border-radius: 20px;
+    padding: 22px; margin: 26px 0; overflow: hidden;
+  }
+  .diagram::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.13), transparent 65%);
+  }
+  .diagram:hover::before { opacity: 1; }
+  .diagram .caption { position: relative; margin: 16px 0 0; color: #a3a3a3; font-size: 14px; }
+  .flow, .lane { position: relative; display: flex; align-items: stretch; gap: 8px; }
   .lane + .lane { margin-top: 12px; }
-  .node { flex: 1; border-radius: 12px; padding: 12px; text-align: center; border: 1.5px solid #111; background: #fffdf5; }
-  .node .name { display: block; font-weight: 800; font-size: 15px; }
-  .node .desc { display: block; color: #555; font-size: 13px; line-height: 1.45; margin-top: 3px; }
-  .node.ok { background: #e7f6e9; border-color: #1e7a34; }
-  .node.bad { background: #fdecec; border-color: #b3261e; }
-  .verdict { flex: 0 0 118px; border-radius: 12px; padding: 12px 8px; text-align: center; color: #fff; }
-  .verdict .mark { display: block; font-size: 22px; font-weight: 800; line-height: 1.2; }
+  .step, .node {
+    flex: 1; background: #111; border: 1px solid #333; border-radius: 16px; padding: 16px 13px; text-align: center;
+    transition: transform .2s, border-color .2s, background .2s;
+  }
+  .step:hover, .node:hover { transform: translateY(-3px); border-color: #737373; background: #171717; }
+  .step .num {
+    display: inline-block; background: #fafafa; color: #050505; width: 27px; height: 27px;
+    line-height: 27px; border-radius: 50%; font-weight: 850; font-size: 14px;
+  }
+  .step .name, .node .name { display: block; font-weight: 800; font-size: 17px; margin: 9px 0 4px; color: #fafafa; }
+  .node .name { font-size: 15px; margin-top: 0; }
+  .step .desc, .node .desc { display: block; color: #a3a3a3; font-size: 13.5px; line-height: 1.45; }
+  .node .desc { font-size: 13px; margin-top: 3px; }
+  .arrow { align-self: center; font-size: 20px; font-weight: 800; color: #a3a3a3; flex: 0 0 auto; }
+  .node.ok { background: #fafafa; border-color: #fafafa; }
+  .node.ok .name { color: #050505; }
+  .node.ok .desc { color: #404040; }
+  .node.bad { background: #050505; border: 1.5px dashed #737373; }
+  .verdict { flex: 0 0 122px; border-radius: 16px; padding: 13px 9px; text-align: center; }
+  .verdict .mark { display: block; font-size: 23px; font-weight: 850; line-height: 1.2; }
   .verdict .name { display: block; font-weight: 800; font-size: 14px; }
-  .verdict .desc { display: block; font-size: 12px; opacity: 0.92; line-height: 1.4; margin-top: 2px; }
-  .verdict.ok { background: #1e7a34; }
-  .verdict.bad { background: #b3261e; }
-  footer { margin-top: 72px; padding-top: 20px; border-top: 1px solid #eadfc2; color: #6b6250; font-size: 14px; }
-  @media (max-width: 800px) {
+  .verdict .desc { display: block; font-size: 12px; line-height: 1.4; margin-top: 2px; }
+  .verdict.ok { background: #fafafa; color: #050505; }
+  .verdict.ok .desc { color: #404040; }
+  .verdict.bad { background: #050505; color: #fafafa; border: 1.5px dashed #737373; }
+  .verdict.bad .desc { color: #a3a3a3; }
+  footer { margin-top: 76px; padding-top: 22px; border-top: 1px solid #262626; color: #a3a3a3; font-size: 14px; }
+  @media (max-width: 860px) {
     .layout { flex-direction: column; }
-    aside { width: auto; flex: none; height: auto; position: static; border-right: none; border-bottom: 1px solid #eadfc2; padding: 20px; }
+    aside { width: auto; flex: none; height: auto; position: static; border-right: none; border-bottom: 1px solid #262626; padding: 22px 20px; }
     aside nav { display: flex; flex-wrap: wrap; gap: 4px; }
     aside .tag { margin-bottom: 14px; }
-    main { padding: 28px 20px 64px; }
-    h1 { font-size: 32px; }
+    main { padding: 0 20px 64px; }
+    .hero { margin: 0 -20px; padding: 52px 20px 44px; }
+    .hero-shade { background: linear-gradient(180deg, rgba(5,5,5,.88), rgba(5,5,5,.62) 55%, #050505); }
+    .stats { grid-template-columns: repeat(2, minmax(0,1fr)); }
     .flow, .lane { flex-direction: column; }
     .arrow { transform: rotate(90deg); }
     .verdict { flex: none; }
   }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    h1 .char { opacity: 1; filter: none; transform: none; animation: none; }
+    .reveal { opacity: 1; filter: none; transform: none; transition: none; }
+    .step, .node, aside nav a, .btn { transition: none; }
+  }
 </style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }
+</script>
 </head>
 <body>
 <div class="layout">
   <aside>
-    <div class="brand">pq-ready</div>
+    <div class="brand">pq<span>-ready</span></div>
     <p class="tag">ML-DSA-65 for Stellar contract accounts. Testnet only.</p>
     <nav>
       <a href="#why">Why I built it</a>
@@ -84,26 +183,43 @@
     <p class="repo"><a href="https://github.com/alchemist199/pq-ready">GitHub repository</a></p>
   </aside>
   <main>
-    <span class="badge">Stellar Hacks Full Orbit</span>
-    <h1>A contract account that asks for a post-quantum signature before it spends.</h1>
-    <p class="lead">Stellar Protocol 30 let a contract account verify an ML-DSA-65 signature inside the contract. pq-ready is the small kit around that idea. Sign, deploy, spend, and audit your own contract wasm, on testnet, with the rough edges left visible.</p>
+    <section class="hero">
+      <canvas id="lattice" aria-hidden="true"></canvas>
+      <div class="hero-shade"></div>
+      <div class="hero-inner">
+        <span class="badge">Stellar Hacks Full Orbit</span>
+        <h1 id="headline">A contract account that asks for a post-quantum signature before it spends.</h1>
+        <p class="lead">Stellar Protocol 30 let a contract account verify an ML-DSA-65 signature inside the contract. pq-ready is the small kit around that idea. Sign, deploy, spend, and audit your own contract wasm, on testnet, with the rough edges left visible.</p>
+        <div class="hero-actions">
+          <a class="btn btn-solid magnet" href="https://github.com/alchemist199/pq-ready">Open the repository</a>
+          <a class="btn btn-ghost magnet" href="#proof">See the proof</a>
+        </div>
+        <div class="stats" aria-label="Key numbers">
+          <div class="stat"><b><span class="count" data-to="1952">0</span></b><span>byte public key</span></div>
+          <div class="stat"><b><span class="count" data-to="3309">0</span></b><span>byte signature</span></div>
+          <div class="stat"><b><span class="count" data-to="11">0</span></b><span>tests passing</span></div>
+          <div class="stat"><b><span class="count" data-to="1">0</span> XLM</b><span>moved, then a forgery refused</span></div>
+        </div>
+        <p class="hero-note">The lattice behind this text is the idea in one picture. ML-DSA is built on lattice math, and the account at the center only spends when a signature from that lattice checks out.</p>
+      </div>
+    </section>
 
-    <h2 id="why">Why I built it</h2>
-    <p>A question I could not leave alone, and the small thing I built to answer it.</p>
-    <p>Reading about a feature is one thing. Watching an account refuse a forged signature is another. Most wallets still sign the classic way, and that is fine today. But accounts live a long time, and the math that protects them may not stay hard forever.</p>
-    <p>If we had to move to post-quantum signatures, could a normal contract account actually do it? pq-ready is my answer. Not a product launch, not a promise. A working proof.</p>
-    <div class="callout"><p><strong>What it means for your money.</strong> The contract account held 10 XLM on testnet. A spend signed with ML-DSA-65 moved 1 XLM. The same spend with one bit flipped in the signature failed on chain, and the balance did not move.</p></div>
+    <h2 id="why" class="reveal">Why I built it</h2>
+    <p class="reveal">A question I could not leave alone, and the small thing I built to answer it.</p>
+    <p class="reveal">Reading about a feature is one thing. Watching an account refuse a forged signature is another. Most wallets still sign the classic way, and that is fine today. But accounts live a long time, and the math that protects them may not stay hard forever.</p>
+    <p class="reveal">If we had to move to post-quantum signatures, could a normal contract account actually do it? pq-ready is my answer. Not a product launch, not a promise. A working proof.</p>
+    <div class="callout reveal"><p><strong>What it means for your money.</strong> The contract account held 10 XLM on testnet. A spend signed with ML-DSA-65 moved 1 XLM. The same spend with one bit flipped in the signature failed on chain, and the balance did not move.</p></div>
 
-    <h2 id="what">What it does</h2>
-    <p>Think of a signature as the moment an account says yes, this payment is mine. pq-ready changes who gets to say yes, and how hard that yes is to fake.</p>
-    <ul>
+    <h2 id="what" class="reveal">What it does</h2>
+    <p class="reveal">Think of a signature as the moment an account says yes, this payment is mine. pq-ready changes who gets to say yes, and how hard that yes is to fake.</p>
+    <ul class="reveal">
       <li>It proves the spend path works: sign, verify on chain, move the money.</li>
       <li>It checks contract code: a structural audit looks at wasm and says whether ML-DSA support is really in there.</li>
     </ul>
-    <p>That helps if you build contract accounts and want an early, concrete reference instead of guessing from a spec. It is not a scanner for the whole chain. The ledger does not reveal which signature scheme an account prefers, so a chain wide scan would be a guess dressed up as a tool.</p>
+    <p class="reveal">That helps if you build contract accounts and want an early, concrete reference instead of guessing from a spec. It is not a scanner for the whole chain. The ledger does not reveal which signature scheme an account prefers, so a chain wide scan would be a guess dressed up as a tool.</p>
 
-    <h2 id="how">How it works</h2>
-    <div class="diagram" role="img" aria-label="Flow diagram: sign with ML-DSA-65, deploy the contract account, spend with the signature attached, then audit the contract wasm">
+    <h2 id="how" class="reveal">How it works</h2>
+    <div class="diagram reveal" role="img" aria-label="Flow diagram: sign with ML-DSA-65, deploy the contract account, spend with the signature attached, then audit the contract wasm">
       <div class="flow">
         <div class="step"><span class="num">1</span><span class="name">Sign</span><span class="desc">ML-DSA-65 key pair signs the payload. Signature 3309 bytes.</span></div>
         <div class="arrow">&#8594;</div>
@@ -115,18 +231,18 @@
       </div>
       <p class="caption">The whole kit in one line. The network fee is still paid the classic way. Only the spend is authorized by the post-quantum signature.</p>
     </div>
-    <h3>1. Sign</h3>
-    <p>The signer makes an ML-DSA-65 key pair and signs the raw payload the contract expects. Public key 1952 bytes, signature 3309 bytes.</p>
-    <h3>2. Deploy</h3>
-    <p>Init deploys the contract account on testnet and funds it, so the account has something to spend.</p>
-    <h3>3. Spend</h3>
-    <p>Pay builds the transaction, attaches the ML-DSA authorization, and lets the contract check it before any money moves. The network fee is still paid the classic way. The spend itself is what the post-quantum signature authorizes.</p>
-    <h3>4. Audit</h3>
-    <p>Audit reads a wasm file directly, checks its imports and sections, and reports whether ML-DSA verification is present. Old contract wasm fails. ML-DSA account wasm passes.</p>
+    <h3 class="reveal">1. Sign</h3>
+    <p class="reveal">The signer makes an ML-DSA-65 key pair and signs the raw payload the contract expects. Public key 1952 bytes, signature 3309 bytes.</p>
+    <h3 class="reveal">2. Deploy</h3>
+    <p class="reveal">Init deploys the contract account on testnet and funds it, so the account has something to spend.</p>
+    <h3 class="reveal">3. Spend</h3>
+    <p class="reveal">Pay builds the transaction, attaches the ML-DSA authorization, and lets the contract check it before any money moves. The network fee is still paid the classic way. The spend itself is what the post-quantum signature authorizes.</p>
+    <h3 class="reveal">4. Audit</h3>
+    <p class="reveal">Audit reads a wasm file directly, checks its imports and sections, and reports whether ML-DSA verification is present. Old contract wasm fails. ML-DSA account wasm passes.</p>
 
-    <h2 id="proof">Proof on chain</h2>
-    <p>One payment that went through, and one forgery that did not. Both are public on Stellar testnet, so you can check the story instead of taking my word for it.</p>
-    <div class="diagram" role="img" aria-label="Diagram comparing a valid ML-DSA-65 signature that moves 1 XLM with a forged signature, one bit flipped, that the contract rejects so the balance does not move">
+    <h2 id="proof" class="reveal">Proof on chain</h2>
+    <p class="reveal">One payment that went through, and one forgery that did not. Both are public on Stellar testnet, so you can check the story instead of taking my word for it.</p>
+    <div class="diagram reveal" role="img" aria-label="Diagram comparing a valid ML-DSA-65 signature that moves 1 XLM with a forged signature, one bit flipped, that the contract rejects so the balance does not move">
       <div class="lane">
         <div class="node"><span class="name">Valid signature</span><span class="desc">Signed with the real ML-DSA-65 key</span></div>
         <div class="arrow">&#8594;</div>
@@ -143,7 +259,7 @@
       </div>
       <p class="caption">Same account, same amount, one bit of difference. That is the proof the signature is doing the work, not a server saying yes.</p>
     </div>
-    <table>
+    <table class="reveal">
       <tr><th>Case</th><th>What happened</th><th>Transaction</th></tr>
       <tr>
         <td>Valid signature</td>
@@ -156,26 +272,26 @@
         <td><a href="https://stellar.expert/explorer/testnet/tx/eb97f036b69794115adbbc08a795623fa49b26397398b7c29b8726a96ffa2824">eb97f036</a></td>
       </tr>
     </table>
-    <p>Contract account: <code>CA62NFM76E6AFO3Y2FH4PSOV4B2VH4VZDDQFW2LINHA7RKKH3ARXLILI</code></p>
+    <p class="reveal">Contract account: <code>CA62NFM76E6AFO3Y2FH4PSOV4B2VH4VZDDQFW2LINHA7RKKH3ARXLILI</code></p>
 
-    <h2 id="run">Run it</h2>
-    <p>Node 22 or newer. Clone the repository, then:</p>
-    <pre><code>npm install
+    <h2 id="run" class="reveal">Run it</h2>
+    <p class="reveal">Node 22 or newer. Clone the repository, then:</p>
+    <pre class="reveal"><code>npm install
 npm test
 npm run demo</code></pre>
-    <p>The test suite has 11 tests. The demo signs, verifies, then shows a tampered signature failing. Commands for init, pay, audit, and the full testnet run live in the repository README, where they stay next to the code they run.</p>
+    <p class="reveal">The test suite has 11 tests. The demo signs, verifies, then shows a tampered signature failing. Commands for init, pay, audit, and the full testnet run live in the repository README, where they stay next to the code they run.</p>
 
-    <h2 id="audit">The audit, honestly</h2>
-    <p>The audit is a structural check, not a security certificate. It says the capability is present in the wasm, not that the contract uses it well. A wasm hash only proves the code that was fetched. A contract executable can change later, so an audit is a snapshot, not a promise about tomorrow.</p>
-    <table>
+    <h2 id="audit" class="reveal">The audit, honestly</h2>
+    <p class="reveal">The audit is a structural check, not a security certificate. It says the capability is present in the wasm, not that the contract uses it well. A wasm hash only proves the code that was fetched. A contract executable can change later, so an audit is a snapshot, not a promise about tomorrow.</p>
+    <table class="reveal">
       <tr><th>Sample</th><th>Result</th></tr>
       <tr><td>Old contract wasm, no ML-DSA import</td><td>Fail</td></tr>
       <tr><td>ML-DSA account wasm from testnet</td><td>Pass</td></tr>
     </table>
 
-    <h2 id="limits">Honest limits</h2>
-    <p>A proof can be oversold very easily. So here is the honest version, before anyone builds on a wrong idea.</p>
-    <ul>
+    <h2 id="limits" class="reveal">Honest limits</h2>
+    <p class="reveal">A proof can be oversold very easily. So here is the honest version, before anyone builds on a wrong idea.</p>
+    <ul class="reveal">
       <li>It lives on testnet. It is not ready for mainnet, and no real funds should touch it.</li>
       <li>Only the contract spend is post-quantum. The network fee is still signed the classic way.</li>
       <li>Classic accounts are not migrated by this, and there is no scan of the whole chain hiding in here.</li>
@@ -183,12 +299,254 @@ npm run demo</code></pre>
       <li>There is no key rotation, no recovery, and no spending policy. Lose the seed, and the account is stuck.</li>
       <li>The audit says the capability is present, not that it is used well.</li>
     </ul>
-    <p>None of that makes the proof smaller. It makes it trustworthy. Small, real, and clear about where it ends.</p>
+    <p class="reveal">None of that makes the proof smaller. It makes it trustworthy. Small, real, and clear about where it ends.</p>
 
     <footer>
       pq-ready, built for Stellar Hacks Full Orbit. Code, tests, and every technical detail live in the <a href="https://github.com/alchemist199/pq-ready">GitHub repository</a>. Apache 2.0.
     </footer>
   </main>
 </div>
+
+<script>
+  // React Bits patterns, adapted to this static page: SplitText, CountUp,
+  // SpotlightCard, Magnet, and BlurText reveals.
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // SplitText headline
+  const headline = document.getElementById('headline');
+  const words = headline.textContent.trim().split(/\s+/);
+  headline.textContent = '';
+  headline.setAttribute('aria-label', words.join(' '));
+  let charIndex = 0;
+  words.forEach((word, wi) => {
+    const wrap = document.createElement('span');
+    wrap.style.display = 'inline-block';
+    wrap.style.whiteSpace = 'nowrap';
+    [...word].forEach(ch => {
+      const s = document.createElement('span');
+      s.className = 'char';
+      s.style.setProperty('--i', charIndex++);
+      s.textContent = ch;
+      wrap.appendChild(s);
+    });
+    headline.appendChild(wrap);
+    if (wi < words.length - 1) headline.appendChild(document.createTextNode(' '));
+  });
+  requestAnimationFrame(() => document.body.classList.add('ready'));
+
+  // CountUp stats
+  document.querySelectorAll('.count').forEach(el => {
+    const to = Number(el.dataset.to);
+    if (reduced) { el.textContent = to.toLocaleString('en-US'); return; }
+    const start = performance.now(), dur = 1400;
+    const tick = now => {
+      const t = Math.min((now - start) / dur, 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = Math.round(to * eased).toLocaleString('en-US');
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+
+  // SpotlightCard
+  document.querySelectorAll('.diagram').forEach(card => {
+    card.addEventListener('pointermove', e => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+      card.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+    });
+  });
+
+  // Magnet buttons
+  if (!reduced && matchMedia('(pointer: fine)').matches) {
+    document.querySelectorAll('.magnet').forEach(btn => {
+      btn.addEventListener('pointermove', e => {
+        const r = btn.getBoundingClientRect();
+        const x = e.clientX - r.left - r.width / 2;
+        const y = e.clientY - r.top - r.height / 2;
+        btn.style.transform = `translate(${x * 0.18}px, ${y * 0.28}px)`;
+      });
+      btn.addEventListener('pointerleave', () => { btn.style.transform = ''; });
+    });
+  }
+
+  // BlurText reveals
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+
+<script type="module">
+  // Three.js lattice hero. ML-DSA is lattice based, so the visual is a
+  // rotating lattice of points and lines around a contract account core.
+  // White signature particles travel in and pass. A forged particle,
+  // drawn as a hollow ring, reaches the core and is turned away.
+  import * as THREE from 'three';
+
+  const canvas = document.getElementById('lattice');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  } catch (e) {
+    canvas.remove();
+    throw e;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 100);
+  camera.position.set(0, 0.4, 11);
+  camera.lookAt(1.6, 0, 0);
+
+  const world = new THREE.Group();
+  world.position.x = 3.1;
+  scene.add(world);
+
+  // Lattice points and neighbour lines
+  const N = 5, gap = 1.05, half = (N - 1) / 2;
+  const pts = [];
+  for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) for (let z = 0; z < N; z++) {
+    pts.push(new THREE.Vector3((x - half) * gap, (y - half) * gap, (z - half) * gap));
+  }
+  const pointGeo = new THREE.BufferGeometry().setFromPoints(pts);
+  const points = new THREE.Points(pointGeo, new THREE.PointsMaterial({
+    color: 0xffffff, size: 0.055, transparent: true, opacity: 0.85, depthWrite: false
+  }));
+  world.add(points);
+
+  const linePts = [];
+  const at = (x, y, z) => pts[x * N * N + y * N + z];
+  for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) for (let z = 0; z < N; z++) {
+    if (x + 1 < N) linePts.push(at(x, y, z), at(x + 1, y, z));
+    if (y + 1 < N) linePts.push(at(x, y, z), at(x, y + 1, z));
+    if (z + 1 < N) linePts.push(at(x, y, z), at(x, y, z + 1));
+  }
+  const lines = new THREE.LineSegments(
+    new THREE.BufferGeometry().setFromPoints(linePts),
+    new THREE.LineBasicMaterial({ color: 0x8a8a8a, transparent: true, opacity: 0.28 })
+  );
+  world.add(lines);
+
+  // Contract account core
+  const core = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.72),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.95 })
+  );
+  world.add(core);
+  const heart = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.3),
+    new THREE.MeshBasicMaterial({ color: 0xffffff })
+  );
+  world.add(heart);
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(1.35, 0.012, 8, 128),
+    new THREE.MeshBasicMaterial({ color: 0xd4d4d4, transparent: true, opacity: 0.65 })
+  );
+  ring.rotation.x = Math.PI / 2.4;
+  world.add(ring);
+  const ring2 = ring.clone();
+  ring2.scale.setScalar(1.28);
+  ring2.rotation.set(Math.PI / 1.7, 0.5, 0);
+  ring2.material = ring.material.clone();
+  ring2.material.opacity = 0.3;
+  world.add(ring2);
+
+  // Signature particles: solid ones pass through the core, the hollow
+  // forged ring is deflected before it can spend.
+  const particles = [];
+  for (let i = 0; i < 26; i++) {
+    const forged = i % 7 === 6;
+    const mesh = forged
+      ? new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.016, 8, 24),
+          new THREE.MeshBasicMaterial({ color: 0xa3a3a3, transparent: true }))
+      : new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 12),
+          new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true }));
+    world.add(mesh);
+    particles.push({
+      mesh, forged,
+      angle: Math.random() * Math.PI * 2,
+      tilt: (Math.random() - 0.5) * 1.6,
+      speed: 0.25 + Math.random() * 0.35,
+      phase: Math.random()
+    });
+  }
+
+  let mx = 0, my = 0, tx = 0, ty = 0;
+  addEventListener('pointermove', e => {
+    tx = (e.clientX / innerWidth - 0.5) * 2;
+    ty = (e.clientY / innerHeight - 0.5) * 2;
+  }, { passive: true });
+
+  function resize() {
+    const hero = canvas.parentElement;
+    const w = hero.clientWidth, h = hero.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    world.position.x = w < 860 ? 0.6 : 3.1;
+    world.position.y = w < 860 ? 1.4 : 0;
+    const s = w < 860 ? 0.78 : 1;
+    world.scale.setScalar(s);
+  }
+  addEventListener('resize', resize);
+  resize();
+
+  let visible = true;
+  new IntersectionObserver(en => { visible = en[0].isIntersecting; }).observe(canvas);
+
+  const timer = new THREE.Timer();
+  timer.connect(document);
+  let elapsed = 0;
+  function frame() {
+    timer.update();
+    const dt = Math.min(Math.max(timer.getDelta(), 0), 0.1);
+    if (visible) {
+      elapsed += reduced ? 0 : dt;
+      const t = elapsed;
+      mx += (tx - mx) * 0.04;
+      my += (ty - my) * 0.04;
+      world.rotation.y = t * 0.14 + mx * 0.35;
+      world.rotation.x = Math.sin(t * 0.22) * 0.14 + my * 0.2;
+      core.rotation.y = -t * 0.5;
+      core.rotation.x = t * 0.32;
+      heart.rotation.y = t * 0.9;
+      const pulse = 1 + Math.sin(t * 2.2) * 0.07;
+      heart.scale.setScalar(pulse);
+      ring.rotation.z = t * 0.35;
+      ring2.rotation.z = -t * 0.22;
+      particles.forEach(p => {
+        const cycle = (t * p.speed + p.phase) % 1;
+        // Radius shrinks toward the core, then resets. Forged rings
+        // stop at the gate radius and bounce back out, fading.
+        let r, opacity;
+        if (p.forged) {
+          const gate = 1.05;
+          r = cycle < 0.5
+            ? THREE.MathUtils.lerp(3.4, gate, cycle * 2)
+            : THREE.MathUtils.lerp(gate, 3.6, (cycle - 0.5) * 2);
+          opacity = cycle < 0.5 ? 0.95 : 0.95 * (1 - (cycle - 0.5) * 2);
+          p.mesh.rotation.x = t * 3;
+          p.mesh.rotation.y = t * 2.2;
+        } else {
+          r = THREE.MathUtils.lerp(3.4, 0.25, cycle);
+          opacity = Math.sin(cycle * Math.PI);
+        }
+        const a = p.angle + t * 0.35;
+        p.mesh.position.set(
+          Math.cos(a) * r,
+          Math.sin(p.tilt) * r * 0.55 + Math.sin(t * 1.4 + p.phase * 9) * 0.08,
+          Math.sin(a) * r
+        );
+        p.mesh.material.opacity = Math.max(opacity, 0) * 0.95;
+      });
+      renderer.render(scene, camera);
+    }
+  }
+  renderer.setAnimationLoop(frame);
+  if (reduced) { elapsed = 1.2; frame(); renderer.setAnimationLoop(null); }
+  window.__pqReadyScene = { renderer, scene, camera };
+</script>
 </body>
 </html>
