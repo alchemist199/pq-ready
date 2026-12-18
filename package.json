@@ -1,1 +1,19 @@
-{"dependencies":{"@noble/post-quantum":"0.8.0","@stellar/stellar-sdk":"^17.5.0"},"description":"ML-DSA-65 migration kit and audit for Stellar contract accounts","engines":{"node":">=22"},"name":"pq-ready","private":true,"scripts":{"demo":"node cli/pq-ready.js demo","test":"node --test"},"type":"module","version":"0.2.0"}
+{
+  "dependencies": {
+    "@noble/post-quantum": "0.8.0",
+    "@stellar/stellar-sdk": "^17.5.0"
+  },
+  "description": "ML-DSA-65 migration kit and audit for Stellar contract accounts",
+  "engines": {
+    "node": ">=22"
+  },
+  "name": "pq-ready",
+  "private": true,
+  "scripts": {
+    "demo": "node cli/pq-ready.js demo",
+    "test": "node --test",
+    "e2e:testnet": "node scripts/e2e-testnet.mjs"
+  },
+  "type": "module",
+  "version": "0.2.0"
+}
