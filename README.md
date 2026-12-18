@@ -54,3 +54,4 @@ A pass is a structural check, not a security certificate.
 5. Account contract is the official Stellar example, wasm hash 82eddaf7be4e8694f617255a058cd4d1d46ddbe91cdd4404f07cbc1546f3f936. No key rotation, recovery, or spending policy.
 6. Signing uses noble post quantum, pure ML-DSA over the raw 32 byte payload, empty context.
 7. Lose the seed and the contract account is stuck.
+8. A wasm hash identifies the code fetched at that moment. It does not prove a contract address will keep running that code, because the executable can change through an upgrade or an external reference.
