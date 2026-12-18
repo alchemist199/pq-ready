@@ -1,3 +1,5 @@
 node_modules/
 .pq-ready/
 *.seed.json
+.env
+*.seed

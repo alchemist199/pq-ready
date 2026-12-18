@@ -12,3 +12,5 @@ Details that cost time before, so they are written down:
 6. No secrets in the repo. State lives in the gitignored local folder, mode 600.
 7. Do not claim chain wide scanning, classic account migration, or mainnet readiness. None of those are true here.
 8. Every claim needs proof a reader can check: a tx hash, a test name, or command output.
+9. Toolchain for building the account contract: Rust 1.100.1, Stellar CLI 30.0.1, target wasm32v1-none. The wrong target gives a missing core crate error.
+10. E2E script notes: buildTx stays async, auth is added once and never spread twice, friendbot refuses to fund an account that already has its starting balance.
