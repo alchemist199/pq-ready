@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pq-ready docs</title>
+<meta name="description" content="A small ML-DSA-65 kit for Stellar contract accounts, with a structural audit for contract wasm.">
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #1a1a1a; background: #fffdf5; line-height: 1.65; }
+  a { color: #8a5a00; }
+  .layout { display: flex; max-width: 1180px; margin: 0 auto; }
+  aside { width: 260px; flex: 0 0 260px; padding: 32px 24px; position: sticky; top: 0; height: 100vh; border-right: 1px solid #eadfc2; background: #fff8e1; }
+  aside .brand { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; }
+  aside .tag { color: #6b6250; font-size: 14px; margin: 6px 0 28px; }
+  aside nav a { display: block; padding: 8px 10px; border-radius: 8px; color: #333; text-decoration: none; font-size: 15px; }
+  aside nav a:hover { background: #ffe9a8; }
+  aside .repo { margin-top: 28px; font-size: 14px; }
+  main { flex: 1; min-width: 0; padding: 40px 48px 80px; }
+  h1 { font-size: 40px; line-height: 1.15; letter-spacing: -1px; margin: 0 0 12px; }
+  h2 { font-size: 28px; margin: 56px 0 10px; letter-spacing: -0.5px; }
+  h3 { font-size: 19px; margin: 28px 0 6px; }
+  .lead { font-size: 19px; color: #444; }
+  .badge { display: inline-block; background: #111; color: #ffd54d; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; margin-bottom: 18px; }
+  .callout { border-left: 4px solid #f2b705; background: #fff3c4; padding: 16px 20px; border-radius: 0 10px 10px 0; margin: 24px 0; }
+  .callout p { margin: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 15px; }
+  th, td { border: 1px solid #eadfc2; padding: 10px 12px; text-align: left; vertical-align: top; }
+  th { background: #fff3c4; }
+  code { background: #f3ecd9; padding: 2px 6px; border-radius: 6px; font-size: 14px; word-break: break-all; }
+  pre { background: #111; color: #f5f5f5; padding: 18px; border-radius: 12px; overflow-x: auto; }
+  pre code { background: none; color: inherit; padding: 0; }
+  ul { padding-left: 22px; }
+  footer { margin-top: 72px; padding-top: 20px; border-top: 1px solid #eadfc2; color: #6b6250; font-size: 14px; }
+  @media (max-width: 800px) {
+    .layout { flex-direction: column; }
+    aside { width: auto; flex: none; height: auto; position: static; border-right: none; border-bottom: 1px solid #eadfc2; padding: 20px; }
+    aside nav { display: flex; flex-wrap: wrap; gap: 4px; }
+    aside .tag { margin-bottom: 14px; }
+    main { padding: 28px 20px 64px; }
+    h1 { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="brand">pq-ready</div>
+    <p class="tag">ML-DSA-65 for Stellar contract accounts. Testnet only.</p>
+    <nav>
+      <a href="#why">Why I built it</a>
+      <a href="#what">What it does</a>
+      <a href="#how">How it works</a>
+      <a href="#proof">Proof on chain</a>
+      <a href="#run">Run it</a>
+      <a href="#audit">The audit</a>
+      <a href="#limits">Honest limits</a>
+    </nav>
+    <p class="repo"><a href="https://github.com/alchemist199/pq-ready">GitHub repository</a></p>
+  </aside>
+  <main>
+    <span class="badge">Stellar Hacks Full Orbit</span>
+    <h1>A contract account that asks for a post-quantum signature before it spends.</h1>
+    <p class="lead">Stellar Protocol 30 let a contract account verify an ML-DSA-65 signature inside the contract. pq-ready is the small kit around that idea. Sign, deploy, spend, and audit your own contract wasm, on testnet, with the rough edges left visible.</p>
+
+    <h2 id="why">Why I built it</h2>
+    <p>A question I could not leave alone, and the small thing I built to answer it.</p>
+    <p>Reading about a feature is one thing. Watching an account refuse a forged signature is another. Most wallets still sign the classic way, and that is fine today. But accounts live a long time, and the math that protects them may not stay hard forever.</p>
+    <p>If we had to move to post-quantum signatures, could a normal contract account actually do it? pq-ready is my answer. Not a product launch, not a promise. A working proof.</p>
+    <div class="callout"><p><strong>What it means for your money.</strong> The contract account held 10 XLM on testnet. A spend signed with ML-DSA-65 moved 1 XLM. The same spend with one bit flipped in the signature failed on chain, and the balance did not move.</p></div>
+
+    <h2 id="what">What it does</h2>
+    <p>Think of a signature as the moment an account says yes, this payment is mine. pq-ready changes who gets to say yes, and how hard that yes is to fake.</p>
+    <ul>
+      <li>It proves the spend path works: sign, verify on chain, move the money.</li>
+      <li>It checks contract code: a structural audit looks at wasm and says whether ML-DSA support is really in there.</li>
+    </ul>
+    <p>That helps if you build contract accounts and want an early, concrete reference instead of guessing from a spec. It is not a scanner for the whole chain. The ledger does not reveal which signature scheme an account prefers, so a chain wide scan would be a guess dressed up as a tool.</p>
+
+    <h2 id="how">How it works</h2>
+    <h3>1. Sign</h3>
+    <p>The signer makes an ML-DSA-65 key pair and signs the raw payload the contract expects. Public key 1952 bytes, signature 3309 bytes.</p>
+    <h3>2. Deploy</h3>
+    <p>Init deploys the contract account on testnet and funds it, so the account has something to spend.</p>
+    <h3>3. Spend</h3>
+    <p>Pay builds the transaction, attaches the ML-DSA authorization, and lets the contract check it before any money moves. The network fee is still paid the classic way. The spend itself is what the post-quantum signature authorizes.</p>
+    <h3>4. Audit</h3>
+    <p>Audit reads a wasm file directly, checks its imports and sections, and reports whether ML-DSA verification is present. Old contract wasm fails. ML-DSA account wasm passes.</p>
+
+    <h2 id="proof">Proof on chain</h2>
+    <p>One payment that went through, and one forgery that did not. Both are public on Stellar testnet, so you can check the story instead of taking my word for it.</p>
+    <table>
+      <tr><th>Case</th><th>What happened</th><th>Transaction</th></tr>
+      <tr>
+        <td>Valid signature</td>
+        <td>1 XLM moved, authorized by ML-DSA-65. Ledger 6306326.</td>
+        <td><a href="https://stellar.expert/explorer/testnet/tx/1037a198d8333ec213a5576b2f2af278cb5e47850eeb063db1e23d7699a4e127">1037a198</a></td>
+      </tr>
+      <tr>
+        <td>Forged signature</td>
+        <td>One bit flipped. Transaction failed, balance unchanged. Ledger 6306327.</td>
+        <td><a href="https://stellar.expert/explorer/testnet/tx/eb97f036b69794115adbbc08a795623fa49b26397398b7c29b8726a96ffa2824">eb97f036</a></td>
+      </tr>
+    </table>
+    <p>Contract account: <code>CA62NFM76E6AFO3Y2FH4PSOV4B2VH4VZDDQFW2LINHA7RKKH3ARXLILI</code></p>
+
+    <h2 id="run">Run it</h2>
+    <p>Node 22 or newer. Clone the repository, then:</p>
+    <pre><code>npm install
+npm test
+npm run demo</code></pre>
+    <p>The test suite has 11 tests. The demo signs, verifies, then shows a tampered signature failing. Commands for init, pay, audit, and the full testnet run live in the repository README, where they stay next to the code they run.</p>
+
+    <h2 id="audit">The audit, honestly</h2>
+    <p>The audit is a structural check, not a security certificate. It says the capability is present in the wasm, not that the contract uses it well. A wasm hash only proves the code that was fetched. A contract executable can change later, so an audit is a snapshot, not a promise about tomorrow.</p>
+    <table>
+      <tr><th>Sample</th><th>Result</th></tr>
+      <tr><td>Old contract wasm, no ML-DSA import</td><td>Fail</td></tr>
+      <tr><td>ML-DSA account wasm from testnet</td><td>Pass</td></tr>
+    </table>
+
+    <h2 id="limits">Honest limits</h2>
+    <p>A proof can be oversold very easily. So here is the honest version, before anyone builds on a wrong idea.</p>
+    <ul>
+      <li>It lives on testnet. It is not ready for mainnet, and no real funds should touch it.</li>
+      <li>Only the contract spend is post-quantum. The network fee is still signed the classic way.</li>
+      <li>Classic accounts are not migrated by this, and there is no scan of the whole chain hiding in here.</li>
+      <li>The contract itself follows the official Stellar ML-DSA account example. The signer, the CLI, the forged signature run, and the wasm audit are the parts built here.</li>
+      <li>There is no key rotation, no recovery, and no spending policy. Lose the seed, and the account is stuck.</li>
+      <li>The audit says the capability is present, not that it is used well.</li>
+    </ul>
+    <p>None of that makes the proof smaller. It makes it trustworthy. Small, real, and clear about where it ends.</p>
+
+    <footer>
+      pq-ready, built for Stellar Hacks Full Orbit. Code, tests, and every technical detail live in the <a href="https://github.com/alchemist199/pq-ready">GitHub repository</a>. Apache 2.0.
+    </footer>
+  </main>
+</div>
+</body>
+</html>
