@@ -18,7 +18,7 @@ Local checks back it up. Signing gives a 1952 byte public key and a 3309 byte si
 
 ## Run it
 
-Node 22 or newer. To build the account contract from source: Rust 1.100.1, Stellar CLI 30.0.1, target wasm32v1-none.
+Node 22 or newer. Contract source is in contract, the official Stellar ml_dsa_account example. To build it: Rust 1.100.1, Stellar CLI 30.0.1, target wasm32v1-none, then run stellar contract build inside contract. Init deploys the wasm hash already on testnet, it does not upload a fresh build.
 
     npm install
     npm test
@@ -55,3 +55,7 @@ A pass is a structural check, not a security certificate.
 6. Signing uses noble post quantum, pure ML-DSA over the raw 32 byte payload, empty context.
 7. Lose the seed and the contract account is stuck.
 8. A wasm hash identifies the code fetched at that moment. It does not prove a contract address will keep running that code, because the executable can change through an upgrade or an external reference.
+
+## License
+
+Apache 2.0. See LICENSE. The contract source in contract comes from the official Stellar soroban-examples repo under the same license.
