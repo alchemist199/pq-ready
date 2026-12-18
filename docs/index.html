@@ -102,6 +102,22 @@
   pre code { background: none; border: none; padding: 0; }
   ul { padding-left: 22px; }
 
+  /* FAQ accordion */
+  .faq details {
+    border: 1px solid #262626; background: #0a0a0a; border-radius: 16px;
+    padding: 4px 20px; margin: 12px 0; transition: border-color .2s, background .2s;
+  }
+  .faq details:hover { border-color: #404040; }
+  .faq details[open] { background: #0f0f0f; border-color: #404040; }
+  .faq summary {
+    cursor: pointer; font-weight: 750; color: #fafafa; padding: 14px 0;
+    list-style: none; display: flex; justify-content: space-between; gap: 16px; align-items: baseline;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; color: #a3a3a3; font-size: 20px; font-weight: 400; line-height: 1; }
+  .faq details[open] summary::after { content: "\2212"; }
+  .faq details p { margin: 0 0 16px; }
+
   /* SpotlightCard diagrams */
   .diagram {
     position: relative; border: 1px solid #262626; background: #0a0a0a; border-radius: 20px;
@@ -179,6 +195,7 @@
       <a href="#run">Run it</a>
       <a href="#audit">The audit</a>
       <a href="#limits">Honest limits</a>
+      <a href="#faq">FAQ</a>
     </nav>
     <p class="repo"><a href="https://github.com/alchemist199/pq-ready">GitHub repository</a></p>
   </aside>
@@ -300,6 +317,39 @@ npm run demo</code></pre>
       <li>The audit says the capability is present, not that it is used well.</li>
     </ul>
     <p class="reveal">None of that makes the proof smaller. It makes it trustworthy. Small, real, and clear about where it ends.</p>
+
+    <h2 id="faq" class="reveal">FAQ</h2>
+    <p class="reveal">Short answers, same honesty as the rest of this page.</p>
+    <div class="faq">
+      <details class="reveal">
+        <summary>Can I use this on mainnet?</summary>
+        <p>No. Everything here runs on Stellar testnet. There is no key rotation, no recovery, and no spending policy, so real funds should not touch it.</p>
+      </details>
+      <details class="reveal">
+        <summary>Does it upgrade my normal Stellar account?</summary>
+        <p>No. Classic accounts still sign the classic way. pq-ready only works with a contract account that verifies an ML-DSA-65 signature inside the contract.</p>
+      </details>
+      <details class="reveal">
+        <summary>Is the whole transaction post-quantum?</summary>
+        <p>Not yet. The spend is authorized by the ML-DSA-65 signature. The network fee is still paid by a classic signature, the way testnet works today.</p>
+      </details>
+      <details class="reveal">
+        <summary>Is this just the official Stellar example?</summary>
+        <p>The contract follows the official ML-DSA account example, and this page says so plainly. The signer, the CLI commands, the forged signature run, and the wasm audit are the parts built for pq-ready.</p>
+      </details>
+      <details class="reveal">
+        <summary>If the audit says pass, is the contract safe?</summary>
+        <p>Pass only means ML-DSA verification is present in the wasm. It does not prove the contract uses it well, and a contract executable can change later. Treat it as a snapshot, not a certificate.</p>
+      </details>
+      <details class="reveal">
+        <summary>Why are the key and signature so big?</summary>
+        <p>That is the price of ML-DSA-65. The public key is 1952 bytes and the signature is 3309 bytes, far larger than a classic signature. The proof shows Stellar can carry that weight, and the size is part of the tradeoff.</p>
+      </details>
+      <details class="reveal">
+        <summary>What happens if I lose the seed?</summary>
+        <p>The account is stuck. There is no recovery path in this kit, which is one more reason it stays on testnet.</p>
+      </details>
+    </div>
 
     <footer>
       pq-ready, built for Stellar Hacks Full Orbit. Code, tests, and every technical detail live in the <a href="https://github.com/alchemist199/pq-ready">GitHub repository</a>. Apache 2.0.
