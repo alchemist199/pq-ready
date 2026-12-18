@@ -2,6 +2,8 @@
 
 ML-DSA-65 kit for Stellar contract accounts, with a structural audit for contract wasm. Built for Stellar Hacks Full Orbit. Testnet only.
 
+It is for teams shipping contract accounts on Protocol 30 who need to know whether their wasm can verify post quantum signatures and whether the build holds up to an audit.
+
 Protocol 30 added ML-DSA verification to Soroban through CAP-87. A contract account can demand a post quantum signature before it spends. Network fees are still signed by a classic Ed25519 account.
 
 This is not a chain wide scanner. Ledger keys do not say whether they are Ed25519 or ML-DSA, so accounts at risk cannot be counted from ledger data.
