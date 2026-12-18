@@ -8,11 +8,11 @@ This is not a chain wide scanner. Ledger keys do not say whether they are Ed2551
 
 ## Proof
 
-One testnet proof, one contract. Contract CAWVJVVXWSM6VANWTBSGEOJYVMIAEXXYFLFLAC5ALIWQFZP6IC4UYXOJ paid 1 XLM in tx be41d98fc89ea4aaa696b5b047c78a4fbe6d69feda0abf116552b7e80ac8a44f, ledger 6300064. The spend was authorized by an ML-DSA-65 signature. https://stellar.expert/explorer/testnet/tx/be41d98fc89ea4aaa696b5b047c78a4fbe6d69feda0abf116552b7e80ac8a44f
+One contract, one run. Contract CA62NFM76E6AFO3Y2FH4PSOV4B2VH4VZDDQFW2LINHA7RKKH3ARXLILI paid 1 XLM in tx 1037a198d8333ec213a5576b2f2af278cb5e47850eeb063db1e23d7699a4e127, ledger 6306326, fee 17587 stroops. The spend was authorized by an ML-DSA-65 signature with empty context. https://stellar.expert/explorer/testnet/tx/1037a198d8333ec213a5576b2f2af278cb5e47850eeb063db1e23d7699a4e127
 
-Local checks back it up. Signing gives a 1952 byte public key and a 3309 byte signature. A tampered payload and a forged signature with one flipped bit both fail verify. The audit fails the old sample contract for having no ML-DSA import and passes the ML-DSA sample fetched from testnet by wasm hash.
+The same run flipped one bit in the signature and sent it again. That tx failed on chain and the balance did not move: eb97f036b69794115adbbc08a795623fa49b26397398b7c29b8726a96ffa2824, ledger 6306327. https://stellar.expert/explorer/testnet/tx/eb97f036b69794115adbbc08a795623fa49b26397398b7c29b8726a96ffa2824
 
-The first gate run failed. Tx 062a1f39952ef04d70ec3b40138f6fd1c881e6e06f4dd8dba827c6246ea987e0 hit resource limit exceeded because the first simulation undercounted ML-DSA verify cost. Pay now simulates again with signed auth attached.
+Local checks back it up. Signing gives a 1952 byte public key and a 3309 byte signature. Tests cover tamper, wrong key, forged bit flip, and truncated signature. The audit fails the old sample contract for having no ML-DSA import and passes the ML-DSA sample fetched from testnet by wasm hash. W address and millisecond close time stay cannot test, because a wasm scan cannot prove runtime behavior.
 
 ## Run it
 
@@ -25,10 +25,13 @@ Node 22 or newer. To build the account contract from source: Rust 1.100.1, Stell
     node cli/pq-ready.js audit samples/ml-dsa-account.wasm
     node cli/pq-ready.js init
     node cli/pq-ready.js pay
+    npm run e2e:testnet
 
 Init creates a seed and fee payer, funds the fee payer through friendbot, deploys the account contract, and funds it with 10 XLM. State stays in a gitignored folder, mode 600. Never commit it.
 
 Pay sends 1 XLM from the contract account. Pass to and amount flags to change that.
+
+The e2e script reads the state init saved, sends 1 XLM with a valid ML-DSA signature, then sends a forged one with a flipped bit and checks that it fails and the balance stays put.
 
 ## Audit
 

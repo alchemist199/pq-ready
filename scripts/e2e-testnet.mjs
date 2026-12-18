@@ -29,13 +29,12 @@ const NETWORK_PASSPHRASE = Networks.TESTNET;
 const XLM_SAC = Asset.native().contractId(NETWORK_PASSPHRASE);
 const STROOPS_PER_XLM = 10_000_000n;
 const AUTH_VALID_LEDGERS = 100;
-const CONTRACT_ID = process.env.CONTRACT_ID || 'CDHRXGDAC5AUSZT2VBHJ567OEEXJNKRTY42D2QMEM7JOKKED32UCVDWQ';
-
-const seedPath = process.env.MLDSA_SEED_FILE || '/tmp/mldsa.json';
-if (!process.env.MLDSA_SEED && !readFileSyncSafe(seedPath)) {
-  throw new Error(`no ML-DSA seed: set MLDSA_SEED (hex) or MLDSA_SEED_FILE (default ${seedPath})`);
-}
-const seed = process.env.MLDSA_SEED || JSON.parse(readFileSync(seedPath, 'utf8')).seed;
+const statePath = process.env.PQ_STATE_FILE || '.pq-ready/state.json';
+const state = readFileSyncSafe(statePath) ? JSON.parse(readFileSync(statePath, 'utf8')) : {};
+const CONTRACT_ID = process.env.CONTRACT_ID || state.contractId;
+if (!CONTRACT_ID) throw new Error('no contract: run init first or set CONTRACT_ID');
+const seed = process.env.MLDSA_SEED || state.seed;
+if (!seed) throw new Error('no ML-DSA seed: run init first or set MLDSA_SEED');
 const { publicKey, secretKey } = deriveKeypair(seed);
 if (publicKey.length !== 1952) throw new Error('unexpected public key size');
 
@@ -88,7 +87,7 @@ await fund(recipient.publicKey());
 log(`3. funding contract account ${CONTRACT_ID}`);
 await fund(CONTRACT_ID);
 
-const amount = 100n * STROOPS_PER_XLM;
+const amount = 1n * STROOPS_PER_XLM;
 const before = await balance(CONTRACT_ID);
 const recipientBefore = await balance(recipient.publicKey());
 log(`4. contract balance before: ${before / STROOPS_PER_XLM} XLM`);
@@ -162,7 +161,7 @@ async function prepare(flipByte) {
   return { tx, payloadHex: toHex(payload), signature, cpu };
 }
 
-log('5. submitting ML-DSA-65 transfer (100 XLM)');
+log('5. submitting ML-DSA-65 transfer (1 XLM)');
 const good = await prepare(undefined);
 assert(good.signature.length === 3309, 'signature is 3309 bytes');
 assert(
@@ -173,13 +172,13 @@ let sent = await server.sendTransaction(good.tx);
 if (sent.status === 'ERROR') throw new Error(`send failed: ${sent.status}`);
 let res = await server.pollTransaction(sent.hash, { attempts: 40 });
 if (res.status !== rpc.Api.GetTransactionStatus.SUCCESS) throw new Error(`tx ${res.status}: ${sent.hash}`);
-log(`   tx https://stellar.expert/testnet/tx/${sent.hash}`);
+log(`   tx https://stellar.expert/explorer/testnet/tx/${sent.hash}`);
 log(`   payload ${good.payloadHex}`);
 log(`   cpu ${good.cpu} instructions, fee ${res.resultXdr.feeCharged} stroops`);
 
 const after = await balance(CONTRACT_ID);
-assert(before - after === amount, 'contract balance fell by exactly 100 XLM');
-assert((await balance(recipient.publicKey())) - recipientBefore === amount, 'recipient received exactly 100 XLM');
+assert(before - after === amount, 'contract balance fell by exactly 1 XLM');
+assert((await balance(recipient.publicKey())) - recipientBefore === amount, 'recipient received exactly 1 XLM');
 
 log('6. forged signature (one bit flipped) must fail');
 const forged = await prepare(100);
@@ -189,6 +188,7 @@ if (sent.status === 'ERROR') {
 } else {
   res = await server.pollTransaction(sent.hash, { attempts: 40 });
   log(`   status ${res.status} (want FAILED)`);
+  log(`   forged tx https://stellar.expert/explorer/testnet/tx/${sent.hash}`);
   if (res.status === rpc.Api.GetTransactionStatus.SUCCESS) throw new Error('DANGER: forged signature accepted');
 }
 assert((await balance(CONTRACT_ID)) === after, 'balance unchanged after forged attempt');
