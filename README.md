@@ -16,7 +16,7 @@ The first gate run failed. Tx 062a1f39952ef04d70ec3b40138f6fd1c881e6e06f4dd8dba8
 
 ## Run it
 
-Node 22 or newer.
+Node 22 or newer. To build the account contract from source: Rust 1.100.1, Stellar CLI 30.0.1, target wasm32v1-none.
 
     npm install
     npm test
