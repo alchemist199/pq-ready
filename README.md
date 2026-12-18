@@ -86,15 +86,6 @@ To run the whole loop yourself on testnet:
 
 Init deploys your own contract account and funds it with 10 testnet XLM. Pay sends 1 XLM authorized by your ML-DSA signature. The e2e script sends a valid spend, then a forged one, and checks the forged one fails with the balance unchanged. Your state file holds secrets. It is gitignored and mode 600. Never commit it, and back up the seed: lose it and the contract account is stuck.
 
-### For the judges
-
-| Judged on | Where to see it |
-|---|---|
-| Working product | One contract, one run, two transactions linked at the top. Init, pay, and the e2e forged check run from a fresh clone with only Node installed |
-| Innovation | CAP-87 landed with Protocol 30, so ML-DSA account auth is new ground on Stellar. pq-ready is a kit around it, not another copy of the example: signer, deploy, spend, forged proof, and a wasm audit in one CLI |
-| Market fit | Teams shipping contract accounts and wallets who need to know whether their build can verify post quantum signatures, and want a working account to learn from. Narrower than every crypto user, and honest about it |
-| Code quality | Eleven JavaScript tests, four contract test cases, a parser that reads wasm directly, and a limits section that names what is not proven. The audit reports cannot test where a scan cannot know |
-
 ### How it runs
 
 The account contract stores one ML-DSA-65 public key. When a transaction tries to spend from the contract address, Soroban calls the contract auth entry point with the payload and the signature. The contract asks the host to verify the signature through CAP-87. Valid, the spend proceeds. Anything else, authorization fails and nothing moves.
